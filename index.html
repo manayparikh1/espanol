@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espanio — Learn Spanish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- BACKGROUND SWITCHER -->
+<button id="bgBtn" onclick="cycleBg()" title="Change background to a Spanish-speaking country">
+  <span>Change<br>country</span>
+</button>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Espan<span>io</span></div>
+  <div class="tagline">Learn Spanish with games, flashcards and practice</div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-pill">Streak <b id="streak">0</b></div>
+  <div class="stat-pill">XP <b id="xp">0</b></div>
+  <div class="stat-pill">Level <b id="level">1</b></div>
+  <div class="stat-pill">Today <b id="today"></b></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <button class="tab active" data-t="home">Home</button>
+  <button class="tab" data-t="alphabet">Alphabet</button>
+  <button class="tab" data-t="numbers">Numbers</button>
+  <button class="tab" data-t="colors">Colors</button>
+  <button class="tab" data-t="flash">Flashcards</button>
+  <button class="tab" data-t="quiz">Quiz</button>
+  <button class="tab" data-t="verbs">Verbs</button>
+  <button class="tab" data-t="phrases">Phrases</button>
+  <button class="tab" data-t="memory">Memory</button>
+  <button class="tab" data-t="match">Match</button>
+  <button class="tab" data-t="hangman">Hangman</button>
+  <button class="tab" data-t="scramble">Scramble</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="show">
+  <div class="welcome">
+    <h3>Bienvenido</h3>
+    <p>Your Spanish playground. Pick an activity, earn XP, keep your streak going, and build real vocabulary one session at a time.</p>
+    <div class="row" style="margin-top:20px">
+      <button class="btn big" onclick="go('flash')">Start learning</button>
+      <button class="btn blue" onclick="go('quiz')">Play a quiz</button>
+    </div>
+  </div>
+
+  <h2 class="title" style="margin-top:40px">Choose an <span>activity</span></h2>
+  <p class="subtitle">Eleven ways to learn</p>
+
+  <div class="hero-grid">
+    <div class="hero-card" onclick="go('alphabet')"><h3>Alphabet</h3><p>The abecedario and how each letter sounds.</p></div>
+    <div class="hero-card" onclick="go('numbers')"><h3>Numbers</h3><p>Count 0 to 100 and play the listening game.</p></div>
+    <div class="hero-card" onclick="go('colors')"><h3>Colors</h3><p>Los colores with real color swatches.</p></div>
+    <div class="hero-card" onclick="go('flash')"><h3>Flashcards</h3><p>Flip cards with 40+ everyday words.</p></div>
+    <div class="hero-card" onclick="go('quiz')"><h3>Quiz</h3><p>Multiple choice — beat your best score.</p></div>
+    <div class="hero-card" onclick="go('verbs')"><h3>Verbs</h3><p>Conjugate the most common verbs.</p></div>
+    <div class="hero-card" onclick="go('phrases')"><h3>Phrases</h3><p>Survival phrases for real conversations.</p></div>
+    <div class="hero-card" onclick="go('memory')"><h3>Memory</h3><p>Match Spanish words to their meaning.</p></div>
+    <div class="hero-card" onclick="go('match')"><h3>Match pairs</h3><p>Connect words across two columns.</p></div>
+    <div class="hero-card" onclick="go('hangman')"><h3>Hangman</h3><p>Guess the Spanish word letter by letter.</p></div>
+    <div class="hero-card" onclick="go('scramble')"><h3>Scramble</h3><p>Unscramble the jumbled Spanish word.</p></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="title">Did you <span>know</span></h2>
+  <div class="fact" id="factBox">Loading a fact...</div>
+  <div class="center" style="margin-top:14px"><button class="btn ghost small" onclick="newFact()">Another fact</button></div>
+
+  <div class="divider"></div>
+
+  <h2 class="title">Word of the <span>day</span></h2>
+  <div class="card accent-blue center">
+    <div style="font-size:2.2rem;font-weight:700;color:var(--green)" id="wotdWord">—</div>
+    <div id="wotdMean" style="font-size:1.2rem;margin-top:6px">—</div>
+    <div id="wotdEx" style="color:var(--muted);margin-top:8px">—</div>
+    <div class="row" style="margin-top:16px"><button class="btn small" onclick="speak(document.getElementById('wotdWord').textContent)">Hear it</button></div>
+  </div>
+
+  <div class="center" style="margin-top:26px"><button class="btn ghost small" onclick="resetProgress()">Reset progress</button></div>
+</section>
+
+<!-- ALPHABET -->
+<section id="alphabet">
+  <h2 class="title">El <span>Abecedario</span></h2>
+  <p class="subtitle">Tap any letter to hear how it's pronounced</p>
+  <div class="card"><div class="chip-grid" id="alphaGrid"></div></div>
+  <div class="fact">In Spanish the vowels always sound the same: <b>a</b> (ah), <b>e</b> (eh), <b>i</b> (ee), <b>o</b> (oh), <b>u</b> (oo). Master those five and you can pronounce almost anything.</div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers">
+  <h2 class="title">Los <span>Números</span></h2>
+  <p class="subtitle">Tap to hear, then test yourself with the listening game</p>
+
+  <div class="card"><h3 style="color:var(--green);margin-bottom:6px">Numbers 0–20</h3><div class="chip-grid" id="numGrid"></div></div>
+
+  <div class="card accent-red">
+    <h3 style="color:var(--green);text-align:center">Listening game</h3>
+    <p class="center" style="color:var(--muted)">Press play, listen, then type the digit you heard.</p>
+    <div class="big-num" id="nBig">?</div>
+    <div class="row"><button class="btn red big" onclick="speak(numData[curNum][1])">Play number</button></div>
+    <div class="row" style="margin-top:14px">
+      <input class="txt" id="nInput" placeholder="type digit" onkeydown="if(event.key==='Enter')checkNum()" style="max-width:150px;text-align:center;font-size:1.3rem">
+      <button class="btn" onclick="checkNum()">Check</button>
+      <button class="btn ghost" onclick="newNum()">Skip</button>
+    </div>
+    <div class="feedback" id="nFeed"></div>
+  </div>
+
+  <div class="card accent-blue"><h3 style="color:var(--green)">Bigger numbers</h3><table id="bigNumTable"></table></div>
+</section>
+
+<!-- COLORS -->
+<section id="colors">
+  <h2 class="title">Los <span>Colores</span></h2>
+  <p class="subtitle">Every color with its real shade — tap to hear it</p>
+  <div class="card"><div class="chip-grid" id="colorGrid"></div></div>
+  <div class="card accent-red center">
+    <h3 style="color:var(--green)">Guess the color</h3>
+    <p style="color:var(--muted)">What is this color in Spanish?</p>
+    <div id="colorSwatchBig" style="height:110px;max-width:240px;margin:16px auto;border-radius:14px"></div>
+    <div id="colorOpts" class="row"></div>
+    <div class="feedback" id="colorFeed"></div>
+    <button class="btn ghost small" onclick="newColorGuess()">Next</button>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flash">
+  <h2 class="title"><span>Flashcards</span></h2>
+  <p class="subtitle">Tap the card to flip — 40+ everyday words</p>
+  <div class="card">
+    <div class="flip" id="flip" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="face front">
+          <div class="big-word" id="fWord">el gato</div>
+          <div class="small">tap to flip</div>
+        </div>
+        <div class="face back">
+          <div class="big-word" id="fBack">the cat</div>
+          <div class="small" id="fEx"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:22px">
+      <button class="btn ghost" onclick="prevCard()">Prev</button>
+      <button class="btn" onclick="speak(currentCard()[0])">Say it</button>
+      <button class="btn ghost" onclick="nextCard()">Next</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="fBar"></div></div>
+    <div class="center" style="color:var(--muted)" id="fCount"></div>
+  </div>
+  <div class="row">
+    <button class="btn small ghost" onclick="shuffleVocab()">Shuffle deck</button>
+    <button class="btn small blue" onclick="markKnown()">I know this (+2 XP)</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <h2 class="title">Vocabulary <span>Quiz</span></h2>
+  <p class="subtitle">Pick the correct meaning — +10 XP each</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;color:var(--muted)">
+      <span>Score <b style="color:var(--green)" id="qScore">0</b></span>
+      <span>Best <b style="color:var(--green)" id="qBest">0</b></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="qBar"></div></div>
+    <h3 class="center" id="qWord" style="font-size:1.5rem;margin:16px 0;color:var(--green)">...</h3>
+    <div id="qOpts"></div>
+    <div class="feedback" id="qFeed"></div>
+    <div class="center"><button class="btn" onclick="newQuiz()">New question</button></div>
+  </div>
+</section>
+
+<!-- VERBS -->
+<section id="verbs">
+  <h2 class="title">Verb <span>Conjugation</span></h2>
+  <p class="subtitle">Present tense — fill in all six forms for +20 XP</p>
+  <div class="card">
+    <div class="center" style="font-size:1.3rem;margin-bottom:8px">Conjugate <span id="vInf" style="color:var(--green);font-weight:700"></span></div>
+    <table id="vTable"></table>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" onclick="checkVerb()">Check answers</button>
+      <button class="btn red" onclick="revealVerb()">Reveal</button>
+      <button class="btn ghost" onclick="newVerb()">New verb</button>
+    </div>
+    <div class="feedback" id="vFeed"></div>
+  </div>
+  <div class="fact">In Spanish you often drop the pronoun because the verb ending tells you who is doing the action. <b>Hablo</b> already means <b>I</b> speak.</div>
+</section>
+
+<!-- PHRASES -->
+<section id="phrases">
+  <h2 class="title">Survival <span>Phrases</span></h2>
+  <p class="subtitle">Tap any phrase to hear it — filter by category</p>
+  <div class="card center" style="padding:18px"><div id="catButtons" class="row"></div></div>
+  <div class="card" id="phraseList"></div>
+</section>
+
+<!-- MEMORY -->
+<section id="memory">
+  <h2 class="title">Memory <span>Match</span></h2>
+  <p class="subtitle">Flip two cards — match the Spanish word with its meaning</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;color:var(--muted)">
+      <span>Moves <b style="color:var(--green)" id="memMoves">0</b></span>
+      <span>Pairs <b style="color:var(--green)" id="memPairs">0</b>/6</span>
+    </div>
+    <div class="mem-grid" id="memGrid"></div>
+    <div class="feedback" id="memFeed"></div>
+    <div class="center"><button class="btn" onclick="newMemory()">New game</button></div>
+  </div>
+</section>
+
+<!-- MATCH -->
+<section id="match">
+  <h2 class="title">Match the <span>Pairs</span></h2>
+  <p class="subtitle">Tap a Spanish word, then tap its English meaning</p>
+  <div class="card">
+    <div class="match-wrap"><div id="matchLeft"></div><div id="matchRight"></div></div>
+    <div class="feedback" id="matchFeed"></div>
+    <div class="center"><button class="btn" onclick="newMatch()">New set</button></div>
+  </div>
+</section>
+
+<!-- HANGMAN -->
+<section id="hangman">
+  <h2 class="title"><span>Hangman</span></h2>
+  <p class="subtitle">Guess the Spanish word before you run out of tries</p>
+  <div class="card">
+    <div class="center" id="hangHint" style="color:var(--muted)"></div>
+    <div class="lives">Tries left: <b id="hangLivesTxt">6</b></div>
+    <div class="hang-word" id="hangWord"></div>
+    <div class="center" id="hangKeys"></div>
+    <div class="feedback" id="hangFeed"></div>
+    <div class="center"><button class="btn" onclick="newHangman()">New word</button></div>
+  </div>
+</section>
+
+<!-- SCRAMBLE -->
+<section id="scramble">
+  <h2 class="title">Word <span>Scramble</span></h2>
+  <p class="subtitle">Unscramble the letters to reveal the Spanish word</p>
+  <div class="card">
+    <div class="center" id="scrHint" style="color:var(--muted)"></div>
+    <div class="scramble" id="scrWord"></div>
+    <div class="row"><input class="txt" id="scrInput" placeholder="your answer" onkeydown="if(event.key==='Enter')checkScramble()" style="text-align:center;font-size:1.2rem"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="checkScramble()">Check</button>
+      <button class="btn red" onclick="revealScramble()">Reveal</button>
+      <button class="btn ghost" onclick="newScramble()">New word</button>
+    </div>
+    <div class="feedback" id="scrFeed"></div>
+  </div>
+</section>
+
+</main>
+
+<div id="toast"></div>
+
+<footer>
+  Fiesta Español — a free Spanish learning site. Your progress is saved in this browser.
+</footer>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const vocab=[
+  ["el gato","the cat","El gato duerme en el sofá."],
+  ["el perro","the dog","El perro corre en el parque."],
+  ["la casa","the house","Mi casa es muy grande."],
+  ["el agua","the water","Bebo mucha agua cada día."],
+  ["la comida","the food","La comida está deliciosa."],
+  ["el libro","the book","Leo un libro interesante."],
+  ["la escuela","the school","Voy a la escuela en autobús."],
+  ["el sol","the sun","El sol brilla muy fuerte hoy."],
+  ["la luna","the moon","La luna es blanca y hermosa."],
+  ["el amigo","the friend","Mi amigo es muy simpático."],
+  ["la playa","the beach","Vamos a la playa en verano."],
+  ["el trabajo","the work / job","Tengo mucho trabajo hoy."],
+  ["la manzana","the apple","Como una manzana roja."],
+  ["el coche","the car","El coche nuevo es azul."],
+  ["la ciudad","the city","La ciudad es muy grande."],
+  ["el árbol","the tree","El árbol tiene muchas hojas."],
+  ["la flor","the flower","La flor huele muy bien."],
+  ["el pájaro","the bird","El pájaro canta por la mañana."],
+  ["el pez","the fish","El pez nada en el agua."],
+  ["la mesa","the table","La mesa está en la cocina."],
+  ["la silla","the chair","La silla es de madera."],
+  ["la ventana","the window","Abro la ventana por la mañana."],
+  ["la puerta","the door","La puerta está cerrada."],
+  ["el reloj","the clock / watch","El reloj marca las tres."],
+  ["el teléfono","the phone","Mi teléfono es nuevo."],
+  ["la música","the music","Me encanta la música latina."],
+  ["el dinero","the money","No tengo mucho dinero."],
+  ["el pan","the bread","El pan está muy fresco."],
+  ["el queso","the cheese","Me gusta el queso español."],
+  ["la leche","the milk","Bebo leche con el café."],
+  ["el café","the coffee","Tomo café por la mañana."],
+  ["el huevo","the egg","Como un huevo en el desayuno."],
+  ["la fruta","the fruit","La fruta es buena para la salud."],
+  ["la mano","the hand","Levanta la mano, por favor."],
+  ["el ojo","the eye","Tiene los ojos verdes."],
+  ["el corazón","the heart","Mi corazón late rápido."],
+  ["la cabeza","the head","Me duele la cabeza."],
+  ["el pie","the foot","Me duele el pie derecho."],
+  ["la familia","the family","Mi familia es muy grande."],
+  ["el niño","the boy / child","El niño juega en el parque."],
+  ["la niña","the girl","La niña lee un libro."],
+  ["el maestro","the teacher","El maestro explica la lección."]
+];
+
+const numData=[
+  [0,"cero"],[1,"uno"],[2,"dos"],[3,"tres"],[4,"cuatro"],
+  [5,"cinco"],[6,"seis"],[7,"siete"],[8,"ocho"],[9,"nueve"],
+  [10,"diez"],[11,"once"],[12,"doce"],[13,"trece"],[14,"catorce"],
+  [15,"quince"],[16,"dieciséis"],[17,"diecisiete"],[18,"dieciocho"],
+  [19,"diecinueve"],[20,"veinte"]
+];
+const bigNums=[
+  [30,"treinta"],[40,"cuarenta"],[50,"cincuenta"],[60,"sesenta"],
+  [70,"setenta"],[80,"ochenta"],[90,"noventa"],[100,"cien"],
+  [200,"doscientos"],[500,"quinientos"],[1000,"mil"],[1000000,"un millón"]
+];
+
+const alphabet=[
+  ["A","ah"],["B","beh"],["C","seh"],["D","deh"],["E","eh"],
+  ["F","EH-feh"],["G","heh"],["H","AH-cheh"],["I","ee"],["J","HO-tah"],
+  ["K","kah"],["L","EH-leh"],["M","EH-meh"],["N","EH-neh"],["Ñ","EH-nyeh"],
+  ["O","oh"],["P","peh"],["Q","koo"],["R","EH-reh"],["S","EH-seh"],
+  ["T","teh"],["U","oo"],["V","veh"],["W","DO-bleh veh"],["X","EH-kees"],
+  ["Y","yeh"],["Z","SEH-tah"]
+];
+
+const colors=[
+  ["rojo","red","#c0392b"],["azul","blue","#1e50a0"],["verde","green","#2a8f56"],
+  ["amarillo","yellow","#e6b800"],["naranja","orange","#e67e22"],["morado","purple","#8e44ad"],
+  ["rosa","pink","#d84f7a"],["negro","black","#111827"],["blanco","white","#e5e7eb"],
+  ["gris","gray","#6b7280"],["marrón","brown","#7b4a12"],["celeste","light blue","#4bb3e0"]
+];
+
+const verbs={
+  "hablar (to speak)":["hablo","hablas","habla","hablamos","habláis","hablan"],
+  "comer (to eat)":["como","comes","come","comemos","coméis","comen"],
+  "vivir (to live)":["vivo","vives","vive","vivimos","vivís","viven"],
+  "tener (to have)":["tengo","tienes","tiene","tenemos","tenéis","tienen"],
+  "ser (to be)":["soy","eres","es","somos","sois","son"],
+  "estar (to be)":["estoy","estás","está","estamos","estáis","están"],
+  "ir (to go)":["voy","vas","va","vamos","vais","van"],
+  "hacer (to do/make)":["hago","haces","hace","hacemos","hacéis","hacen"],
+  "querer (to want)":["quiero","quieres","quiere","queremos","queréis","quieren"],
+  "poder (to be able)":["puedo","puedes","puede","podemos","podéis","pueden"]
+};
+const pronouns=["yo","tú","él / ella","nosotros","vosotros","ellos / ellas"];
+
+const phrases=[
+  ["Hola","Hello","greetings"],
+  ["Buenos días","Good morning","greetings"],
+  ["Buenas tardes","Good afternoon","greetings"],
+  ["Buenas noches","Good night","greetings"],
+  ["¿Qué tal?","How's it going?","greetings"],
+  ["¿Cómo estás?","How are you?","greetings"],
+  ["Muy bien, gracias","Very well, thanks","greetings"],
+  ["Adiós","Goodbye","greetings"],
+  ["Hasta luego","See you later","greetings"],
+  ["¿Cómo te llamas?","What's your name?","basics"],
+  ["Me llamo...","My name is...","basics"],
+  ["Mucho gusto","Nice to meet you","basics"],
+  ["Por favor","Please","basics"],
+  ["Gracias","Thank you","basics"],
+  ["De nada","You're welcome","basics"],
+  ["Perdón","Sorry / Excuse me","basics"],
+  ["No entiendo","I don't understand","basics"],
+  ["¿Hablas inglés?","Do you speak English?","basics"],
+  ["¿Puedes repetir?","Can you repeat?","basics"],
+  ["¿Dónde está el baño?","Where is the bathroom?","travel"],
+  ["¿Cuánto cuesta?","How much does it cost?","travel"],
+  ["Quiero esto, por favor","I want this, please","travel"],
+  ["La cuenta, por favor","The check, please","travel"],
+  ["¿Dónde está la estación?","Where is the station?","travel"],
+  ["Estoy perdido","I'm lost","travel"],
+  ["Ayuda, por favor","Help, please","travel"],
+  ["Tengo hambre","I'm hungry","food"],
+  ["Tengo sed","I'm thirsty","food"],
+  ["Está delicioso","It's delicious","food"],
+  ["Buen provecho","Enjoy your meal","food"],
+  ["Una mesa para dos","A table for two","food"],
+  ["Sin picante, por favor","No spicy, please","food"],
+  ["Salud","Cheers","food"],
+  ["Te quiero","I love you","feelings"],
+  ["Estoy feliz","I'm happy","feelings"],
+  ["Estoy cansado","I'm tired","feelings"],
+  ["Qué bonito","How pretty","feelings"],
+  ["Genial","Great","feelings"]
+];
+
+const facts=[
+  "Spanish is the second most spoken native language in the world, with over 480 million native speakers.",
+  "The upside-down question mark was made official by the Spanish Royal Academy in 1754.",
+  "Spanish is an official language in 20 countries.",
+  "The letter Ñ is unique to Spanish and counts as its own letter in the alphabet.",
+  "Many English words come from Spanish: patio, plaza, tornado, mosquito and canyon.",
+  "In Spanish every noun has a gender, either masculine (el) or feminine (la).",
+  "The longest common word in Spanish is electroencefalografista, with 23 letters.",
+  "Spanish and Italian speakers can understand each other around 80 percent of the time.",
+  "Don Quixote, written in Spanish, is often called the first modern novel.",
+  "In Spain the c and z are pronounced with a soft th sound, but not in Latin America.",
+  "The word mañana can mean both tomorrow and morning.",
+  "Mexico has more Spanish speakers than any other country in the world."
+];
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+let xp=+localStorage.feXP||0, streak=+localStorage.feStreak||0, qBest=+localStorage.feQBest||0;
+const todayStr=new Date().toDateString(), lastDate=localStorage.feDate;
+if(lastDate!==todayStr){
+  const diff=lastDate?(new Date(todayStr)-new Date(lastDate)):Infinity;
+  streak=(diff<=864e5*2)?streak+1:1;
+  localStorage.feStreak=streak; localStorage.feDate=todayStr;
+}
+function level(){ return Math.floor(xp/100)+1; }
+function paint(){
+  document.getElementById('xp').textContent=xp;
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('level').textContent=level();
+  document.getElementById('qBest').textContent=qBest;
+}
+function addXP(n){ const b=level(); xp+=n; localStorage.feXP=xp; paint(); if(level()>b) toast("Level up. You are now level "+level()); }
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+paint();
+function resetProgress(){
+  if(!confirm("Reset your XP, streak and best score?")) return;
+  ['feXP','feQBest','feStreak'].forEach(k=>localStorage.removeItem(k));
+  xp=0; qBest=0; streak=1; paint();
+  toast("Progress reset");
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast("Speech not supported here"); return; }
+  const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.rate=0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function rand(a){ return a[Math.floor(Math.random()*a.length)]; }
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function go(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===name));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>go(b.dataset.t); });
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function newFact(){ document.getElementById('factBox').textContent=rand(facts); }
+newFact();
+(function wordOfDay(){
+  const w=vocab[new Date().getDate()%vocab.length];
+  document.getElementById('wotdWord').textContent=w[0];
+  document.getElementById('wotdMean').textContent=w[1];
+  document.getElementById('wotdEx').textContent=w[2];
+})();
+
+/* ============================================================
+   ALPHABET
+   ============================================================ */
+(function(){
+  const g=document.getElementById('alphaGrid');
+  alphabet.forEach(([L,s])=>{
+    const d=document.createElement('div'); d.className='chip';
+    d.innerHTML=`<div class="letter">${L}</div><div class="say">${s}</div>`;
+    d.onclick=()=>speak(L==="Ñ"?"eñe":L);
+    g.appendChild(d);
+  });
+})();
+
+/* ============================================================
+   NUMBERS
+   ============================================================ */
+(function(){
+  const g=document.getElementById('numGrid');
+  numData.forEach(([n,es])=>{
+    const d=document.createElement('div'); d.className='chip';
+    d.innerHTML=`<div class="letter">${n}</div><div class="say">${es}</div>`;
+    d.onclick=()=>speak(es); g.appendChild(d);
+  });
+  const t=document.getElementById('bigNumTable');
+  t.innerHTML="<tr><th>Number</th><th>Spanish</th><th></th></tr>";
+  bigNums.forEach(([n,es])=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${n.toLocaleString()}</td><td style="color:var(--green)">${es}</td><td><button class="btn small ghost" onclick="speak('${es}')">Hear</button></td>`;
+    t.appendChild(tr);
+  });
+})();
+let curNum=1;
+function newNum(){
+  curNum=Math.floor(Math.random()*numData.length);
+  document.getElementById('nBig').textContent="?";
+  document.getElementById('nInput').value="";
+  const f=document.getElementById('nFeed'); f.textContent=""; f.className="feedback";
+  setTimeout(()=>speak(numData[curNum][1]),200);
+}
+function checkNum(){
+  const v=document.getElementById('nInput').value.trim(), f=document.getElementById('nFeed');
+  if(v===String(numData[curNum][0])){
+    document.getElementById('nBig').textContent=numData[curNum][0];
+    f.textContent=`Correct. ${numData[curNum][1]} is ${numData[curNum][0]}. +5 XP`;
+    f.className="feedback good"; addXP(5); setTimeout(newNum,1500);
+  }else{ f.textContent="Not quite. Press play and try again."; f.className="feedback bad"; }
+}
+newNum();
+
+/* ============================================================
+   COLORS
+   ============================================================ */
+(function(){
+  const g=document.getElementById('colorGrid');
+  colors.forEach(([es,en,css])=>{
+    const d=document.createElement('div'); d.className='chip'; d.style.padding="0";
+    d.innerHTML=`<div class="color-swatch" style="background:${css}"></div><div style="padding:8px 4px"><div class="letter" style="font-size:1.15rem">${es}</div><div class="say">${en}</div></div>`;
+    d.onclick=()=>speak(es); g.appendChild(d);
+  });
+})();
+let curColor;
+function newColorGuess(){
+  curColor=rand(colors);
+  document.getElementById('colorSwatchBig').style.background=curColor[2];
+  const f=document.getElementById('colorFeed'); f.textContent=""; f.className="feedback";
+  let opts=[curColor]; while(opts.length<4){ const r=rand(colors); if(!opts.includes(r)) opts.push(r); }
+  opts=shuffle(opts);
+  const box=document.getElementById('colorOpts'); box.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='btn small blue'; b.textContent=o[0];
+    b.onclick=()=>{
+      const f=document.getElementById('colorFeed');
+      if(o===curColor){ f.textContent=`Yes. ${curColor[0]} is ${curColor[1]}. +5 XP`; f.className="feedback good"; addXP(5); speak(curColor[0]); setTimeout(newColorGuess,1400); }
+      else{ f.textContent=`That is ${o[1]}. Try again.`; f.className="feedback bad"; }
+    };
+    box.appendChild(b);
+  });
+}
+newColorGuess();
+
+/* ============================================================
+   FLASHCARDS
+   ============================================================ */
+let deck=vocab.slice(), fi=0;
+function currentCard(){ return deck[fi]; }
+function showCard(){
+  const [es,en,ex]=deck[fi];
+  document.getElementById('fWord').textContent=es;
+  document.getElementById('fBack').textContent=en;
+  document.getElementById('fEx').textContent=ex;
+  document.getElementById('fCount').textContent=`Card ${fi+1} of ${deck.length}`;
+  document.getElementById('fBar').style.width=((fi+1)/deck.length*100)+"%";
+  document.getElementById('flip').classList.remove('flipped');
+}
+function nextCard(){ fi=(fi+1)%deck.length; showCard(); }
+function prevCard(){ fi=(fi-1+deck.length)%deck.length; showCard(); }
+function shuffleVocab(){ deck=shuffle(vocab); fi=0; showCard(); toast("Deck shuffled"); }
+function markKnown(){ addXP(2); toast("Nice. +2 XP"); nextCard(); }
+showCard();
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+let qScore=0;
+function newQuiz(){
+  const c=rand(vocab);
+  document.getElementById('qWord').textContent='What does "'+c[0]+'" mean?';
+  const f=document.getElementById('qFeed'); f.textContent=""; f.className="feedback";
+  let opts=[c]; while(opts.length<4){ const r=rand(vocab); if(!opts.includes(r)) opts.push(r); }
+  opts=shuffle(opts);
+  const box=document.getElementById('qOpts'); box.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=o[1];
+    b.onclick=()=>{
+      document.querySelectorAll('#qOpts .opt').forEach(x=>x.style.pointerEvents='none');
+      if(o===c){
+        b.classList.add('correct'); f.textContent="Correct. +10 XP"; f.className="feedback good";
+        qScore++; addXP(10);
+        if(qScore>qBest){ qBest=qScore; localStorage.feQBest=qBest; document.getElementById('qBest').textContent=qBest; }
+      }else{
+        b.classList.add('wrong');
+        document.querySelectorAll('#qOpts .opt').forEach(x=>{ if(x.textContent===c[1]) x.classList.add('correct'); });
+        f.textContent='It was "'+c[1]+'". Score reset.'; f.className="feedback bad"; qScore=0;
+      }
+      document.getElementById('qScore').textContent=qScore;
+      document.getElementById('qBar').style.width=Math.min(qScore*10,100)+"%";
+      speak(c[0]);
+    };
+    box.appendChild(b);
+  });
+}
+newQuiz();
+
+/* ============================================================
+   VERBS
+   ============================================================ */
+let curVerb;
+function newVerb(){
+  curVerb=rand(Object.keys(verbs));
+  document.getElementById('vInf').textContent=curVerb;
+  const f=document.getElementById('vFeed'); f.textContent=""; f.className="feedback";
+  const t=document.getElementById('vTable');
+  t.innerHTML="<tr><th>Pronoun</th><th>Your answer</th></tr>";
+  pronouns.forEach((p,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${p}</td><td><input class="txt" data-i="${i}" placeholder="?"></td>`;
+    t.appendChild(tr);
+  });
+}
+function checkVerb(){
+  const ans=verbs[curVerb]; let right=0;
+  document.querySelectorAll('#vTable input').forEach(inp=>{
+    const good=inp.value.trim().toLowerCase()===ans[inp.dataset.i];
+    inp.className='txt '+(good?'ok':'no'); if(good) right++;
+  });
+  const f=document.getElementById('vFeed');
+  if(right===6){ f.textContent="Perfect. All six correct. +20 XP"; f.className="feedback good"; addXP(20); }
+  else{ f.textContent=`${right} of 6 correct. Keep going.`; f.className="feedback bad"; }
+}
+function revealVerb(){
+  const ans=verbs[curVerb];
+  document.querySelectorAll('#vTable input').forEach(inp=>{ inp.value=ans[inp.dataset.i]; inp.className='txt ok'; });
+  const f=document.getElementById('vFeed'); f.textContent="Answers revealed. Try a new verb."; f.className="feedback";
+}
+newVerb();
+
+/* ============================================================
+   PHRASES
+   ============================================================ */
+const categories=["all","greetings","basics","travel","food","feelings"];
+let curCat="all";
+(function(){
+  const box=document.getElementById('catButtons');
+  categories.forEach(c=>{
+    const b=document.createElement('button'); b.className='btn small ghost';
+    b.textContent=c==="all"?"All":c[0].toUpperCase()+c.slice(1);
+    b.onclick=()=>{ curCat=c; renderPhrases(); };
+    box.appendChild(b);
+  });
+})();
+function renderPhrases(){
+  const list=document.getElementById('phraseList'); list.innerHTML="";
+  phrases.filter(p=>curCat==="all"||p[2]===curCat).forEach(([es,en])=>{
+    const d=document.createElement('div'); d.className='phrase';
+    d.innerHTML=`<span class="es">${es}</span><span class="en">${en}</span><span class="spk">play</span>`;
+    d.onclick=()=>speak(es); list.appendChild(d);
+  });
+}
+renderPhrases();
+
+/* ============================================================
+   MEMORY
+   ============================================================ */
+let memFirst=null, memLock=false, memMoves=0, memPairs=0;
+function newMemory(){
+  memFirst=null; memLock=false; memMoves=0; memPairs=0;
+  document.getElementById('memMoves').textContent=0;
+  document.getElementById('memPairs').textContent=0;
+  const f=document.getElementById('memFeed'); f.textContent=""; f.className="feedback";
+  const pick=shuffle(vocab).slice(0,6);
+  let cards=[]; pick.forEach(([es,en])=>{ cards.push({key:es,text:es}); cards.push({key:es,text:en}); });
+  cards=shuffle(cards);
+  const g=document.getElementById('memGrid'); g.innerHTML="";
+  cards.forEach(c=>{
+    const d=document.createElement('div'); d.className='mem-card'; d.dataset.key=c.key; d.textContent=c.text;
+    d.onclick=()=>flipMem(d); g.appendChild(d);
+  });
+}
+function flipMem(el){
+  if(memLock||el.classList.contains('up')||el.classList.contains('matched')) return;
+  el.classList.add('up');
+  if(!memFirst){ memFirst=el; return; }
+  memMoves++; document.getElementById('memMoves').textContent=memMoves;
+  if(memFirst.dataset.key===el.dataset.key && memFirst!==el){
+    memFirst.classList.add('matched'); el.classList.add('matched'); memFirst=null; memPairs++;
+    document.getElementById('memPairs').textContent=memPairs; addXP(4);
+    if(memPairs===6){ const f=document.getElementById('memFeed'); f.textContent=`Solved in ${memMoves} moves. +10 XP`; f.className="feedback good"; addXP(10); }
+  }else{
+    memLock=true; const a=memFirst,b=el;
+    setTimeout(()=>{ a.classList.remove('up'); b.classList.remove('up'); memFirst=null; memLock=false; },800);
+  }
+}
+newMemory();
+
+/* ============================================================
+   MATCH
+   ============================================================ */
+let matchSel=null, matchDone=0, matchTotal=6;
+function newMatch(){
+  matchSel=null; matchDone=0;
+  const f=document.getElementById('matchFeed'); f.textContent=""; f.className="feedback";
+  const pick=shuffle(vocab).slice(0,matchTotal);
+  const left=document.getElementById('matchLeft'), right=document.getElementById('matchRight');
+  left.innerHTML=""; right.innerHTML="";
+  pick.forEach(([es])=>{
+    const d=document.createElement('div'); d.className='match-item'; d.dataset.key=es; d.dataset.side='l'; d.textContent=es;
+    d.onclick=()=>selMatch(d); left.appendChild(d);
+  });
+  shuffle(pick).forEach(([es,en])=>{
+    const d=document.createElement('div'); d.className='match-item'; d.dataset.key=es; d.dataset.side='r'; d.textContent=en;
+    d.onclick=()=>selMatch(d); right.appendChild(d);
+  });
+}
+function selMatch(el){
+  if(el.classList.contains('done')) return;
+  if(!matchSel){ matchSel=el; el.classList.add('sel'); return; }
+  if(matchSel===el){ el.classList.remove('sel'); matchSel=null; return; }
+  if(matchSel.dataset.side===el.dataset.side){ matchSel.classList.remove('sel'); matchSel=el; el.classList.add('sel'); return; }
+  if(matchSel.dataset.key===el.dataset.key){
+    matchSel.classList.remove('sel'); matchSel.classList.add('done'); el.classList.add('done'); matchSel=null; matchDone++; addXP(4);
+    if(matchDone===matchTotal){ const f=document.getElementById('matchFeed'); f.textContent="All matched. +10 XP"; f.className="feedback good"; addXP(10); }
+  }else{
+    const f=document.getElementById('matchFeed'); f.textContent="Not a match. Try again."; f.className="feedback bad";
+    matchSel.classList.remove('sel'); matchSel=null;
+  }
+}
+newMatch();
+
+/* ============================================================
+   HANGMAN
+   ============================================================ */
+let hangWord, hangGuessed, hangLives;
+const hangPool=vocab.map(v=>[v[0].replace(/^(el |la |los |las )/,''), v[1]]);
+function newHangman(){
+  const pick=rand(hangPool);
+  hangWord=pick[0].toUpperCase(); hangGuessed=new Set(); hangLives=6;
+  document.getElementById('hangHint').textContent='Hint: it means "'+pick[1]+'"';
+  const f=document.getElementById('hangFeed'); f.textContent=""; f.className="feedback";
+  renderHang(); buildKeys();
+}
+function renderHang(){
+  document.getElementById('hangLivesTxt').textContent=hangLives;
+  let display="";
+  for(const ch of hangWord){
+    if(ch===" ") display+="   ";
+    else if(!/[A-ZÑÁÉÍÓÚ]/.test(ch)) display+=ch+" ";
+    else display+=(hangGuessed.has(ch)?ch:"_")+" ";
+  }
+  document.getElementById('hangWord').textContent=display.trim();
+}
+function buildKeys(){
+  const box=document.getElementById('hangKeys'); box.innerHTML="";
+  "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").forEach(L=>{
+    const b=document.createElement('button'); b.className='key'; b.textContent=L;
+    b.onclick=()=>guessHang(L,b); box.appendChild(b);
+  });
+}
+function guessHang(L,btn){
+  btn.disabled=true;
+  if(hangWord.includes(L)){
+    hangGuessed.add(L); renderHang();
+    const done=[...hangWord].every(c=>c===" "||!/[A-ZÑÁÉÍÓÚ]/.test(c)||hangGuessed.has(c));
+    if(done){ const f=document.getElementById('hangFeed'); f.textContent="You got it. +15 XP"; f.className="feedback good"; addXP(15); document.querySelectorAll('#hangKeys .key').forEach(k=>k.disabled=true); }
+  }else{
+    hangLives--; renderHang();
+    if(hangLives<=0){ const f=document.getElementById('hangFeed'); f.textContent="Out of tries. The word was "+hangWord; f.className="feedback bad"; document.querySelectorAll('#hangKeys .key').forEach(k=>k.disabled=true); }
+  }
+}
+newHangman();
+
+/* ============================================================
+   SCRAMBLE
+   ============================================================ */
+let scrAnswer;
+function newScramble(){
+  const pick=rand(vocab);
+  scrAnswer=pick[0].replace(/^(el |la |los |las )/,'');
+  document.getElementById('scrHint').textContent='Meaning: "'+pick[1]+'"';
+  let scrambled=scrAnswer, tries=0;
+  while(scrambled===scrAnswer && tries<20){ scrambled=shuffle(scrAnswer.split("")).join(""); tries++; }
+  document.getElementById('scrWord').textContent=scrambled.toUpperCase();
+  document.getElementById('scrInput').value="";
+  const f=document.getElementById('scrFeed'); f.textContent=""; f.className="feedback";
+}
+function checkScramble(){
+  const v=document.getElementById('scrInput').value.trim().toLowerCase(), f=document.getElementById('scrFeed');
+  if(v===scrAnswer.toLowerCase()){ f.textContent="Correct. +8 XP"; f.className="feedback good"; addXP(8); speak(scrAnswer); setTimeout(newScramble,1500); }
+  else{ f.textContent="Not yet. Try again."; f.className="feedback bad"; }
+}
+function revealScramble(){
+  document.getElementById('scrInput').value=scrAnswer;
+  const f=document.getElementById('scrFeed'); f.textContent="The answer was "+scrAnswer; f.className="feedback";
+}
+newScramble();
+
+setTimeout(()=>toast("Welcome back. Streak: "+streak+" day(s)"),700);
+
+/* ============================================================
+   BACKGROUND SWITCHER
+   ============================================================ */
+// each background is a Spanish-speaking country ("" = plain, no country)
+const backgrounds=[
+  {img:"",      name:"Plain"},
+  {img:"a.png", name:"España"},
+  {img:"b.png", name:"México"},
+  {img:"c.png", name:"Argentina"},
+  {img:"d.png", name:"Colombia"},
+  {img:"e.png", name:"Perú"}
+];
+let bgIndex=+localStorage.feBg||0;
+function applyBg(){
+  const bg=backgrounds[bgIndex];
+  if(bg.img){
+    document.body.style.backgroundImage=`url('${bg.img}')`;
+    document.body.style.backgroundSize="cover";
+    document.body.style.backgroundPosition="center";
+    document.body.style.backgroundAttachment="fixed";
+    document.body.style.backgroundRepeat="no-repeat";
+  }else{
+    document.body.style.backgroundImage="none";
+  }
+}
+function cycleBg(){
+  bgIndex=(bgIndex+1)%backgrounds.length;
+  localStorage.feBg=bgIndex;
+  applyBg();
+  const bg=backgrounds[bgIndex];
+  toast(bg.img?"País: "+bg.name:"Background: plain");
+}
+applyBg();
+</script>
+</body>
+</html>
